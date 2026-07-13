@@ -1,0 +1,193 @@
+function main(config) {
+  // ============================================================
+  // 0. 全局常量 —— CDN 源统一管理，默认走更稳定的 gcore 节点
+  // ============================================================
+  const CDN = "https://gcore.jsdelivr.net";
+
+  // MetaCubeX 官方推荐 MRS 源（二进制，最高效）
+  const META = `${CDN}/gh/MetaCubeX/meta-rules-dat@meta/geo`;
+  // blackmatrix7 细分服务源（YAML，覆盖全）
+  const BM   = `${CDN}/gh/blackmatrix7/ios_rule_script@master/rule/Clash`;
+  // 217heidai 融合去广告源
+  const ADH  = `${CDN}/gh/217heidai/adblockfilters@main/rules/clash`;
+  // anti-AD 源
+  const AD   = `${CDN}/gh/privacy-protection-tools/anti-AD@master`;
+  // Loyalsoldier 补充源
+  const LS   = `${CDN}/gh/Loyalsoldier/clash-rules@release`;
+
+  const DAY = 86400;
+
+  // ============================================================
+  // 1. rule-providers 规则集订阅
+  // ============================================================
+  config["rule-providers"] = {
+    // —— MetaCubeX .mrs 基础规则 ——
+    direct:       { type: "http", behavior: "domain", format: "mrs", url: `${META}/geosite/cn.mrs`,         path: "./ruleset/meta/cn.mrs",         interval: DAY },
+    proxy:        { type: "http", behavior: "domain", format: "mrs", url: `${META}/geosite/geolocation-!cn.mrs`, path: "./ruleset/meta/proxy.mrs", interval: DAY },
+    private:      { type: "http", behavior: "domain", format: "mrs", url: `${META}/geosite/private.mrs`,    path: "./ruleset/meta/private.mrs",    interval: DAY },
+    gfw:          { type: "http", behavior: "domain", format: "mrs", url: `${META}/geosite/gfw.mrs`,        path: "./ruleset/meta/gfw.mrs",        interval: DAY },
+    applications: { type: "http", behavior: "classical", format: "text", url: `${LS}/applications.txt`,     path: "./ruleset/ls/applications.yaml", interval: DAY },
+
+    // —— IP 段规则 ——
+    cncidr:       { type: "http", behavior: "ipcidr", format: "mrs", url: `${META}/geoip/cn.mrs`,           path: "./ruleset/meta/geoip-cn.mrs",   interval: DAY },
+    lancidr:      { type: "http", behavior: "ipcidr", format: "mrs", url: `${META}/geoip/private.mrs`,      path: "./ruleset/meta/geoip-private.mrs", interval: DAY },
+    telegramcidr: { type: "http", behavior: "ipcidr", format: "mrs", url: `${META}/geoip/telegram.mrs`,     path: "./ruleset/meta/geoip-telegram.mrs", interval: DAY },
+
+    // —— 去广告规则 ——
+    reject:       { type: "http", behavior: "classical", format: "yaml", url: `${ADH}/adblock.yaml`,        path: "./ruleset/ad/adblock.yaml",     interval: DAY }, // 217heidai
+    antiad:       { type: "http", behavior: "domain",    format: "yaml", url: `${AD}/anti-ad-clash.yaml`,   path: "./ruleset/ad/antiad.yaml",      interval: DAY }, // anti-AD
+
+    // —— Loyalsoldier ——
+    icloud:       { type: "http", behavior: "domain",    format: "text", url: `${LS}/icloud.txt`,           path: "./ruleset/ls/icloud.yaml",      interval: DAY },
+    apple:        { type: "http", behavior: "domain",    format: "text", url: `${LS}/apple.txt`,            path: "./ruleset/ls/apple.yaml",       interval: DAY },
+    google:       { type: "http", behavior: "domain",    format: "text", url: `${LS}/google.txt`,           path: "./ruleset/ls/google.yaml",      interval: DAY },
+
+    // —— blackmatrix7 细分服务 ——
+    steamcn:      { type: "http", behavior: "classical", format: "yaml", url: `${BM}/SteamCN/SteamCN.yaml`,           path: "./ruleset/bm/steamcn.yaml",      interval: DAY },
+    steam:        { type: "http", behavior: "classical", format: "yaml", url: `${BM}/Steam/Steam.yaml`,               path: "./ruleset/bm/steam.yaml",        interval: DAY },
+    microsoft:    { type: "http", behavior: "classical", format: "yaml", url: `${BM}/Microsoft/Microsoft.yaml`,       path: "./ruleset/bm/microsoft.yaml",    interval: DAY },
+    onedrive:     { type: "http", behavior: "classical", format: "yaml", url: `${BM}/OneDrive/OneDrive.yaml`,         path: "./ruleset/bm/onedrive.yaml",     interval: DAY },
+    github:       { type: "http", behavior: "classical", format: "yaml", url: `${BM}/GitHub/GitHub.yaml`,             path: "./ruleset/bm/github.yaml",       interval: DAY },
+    youtube:      { type: "http", behavior: "classical", format: "yaml", url: `${BM}/YouTube/YouTube.yaml`,           path: "./ruleset/bm/youtube.yaml",      interval: DAY },
+    netflix:      { type: "http", behavior: "classical", format: "yaml", url: `${BM}/Netflix/Netflix.yaml`,           path: "./ruleset/bm/netflix.yaml",      interval: DAY },
+    disney:       { type: "http", behavior: "classical", format: "yaml", url: `${BM}/Disney/Disney.yaml`,             path: "./ruleset/bm/disney.yaml",       interval: DAY },
+    spotify:      { type: "http", behavior: "classical", format: "yaml", url: `${BM}/Spotify/Spotify.yaml`,           path: "./ruleset/bm/spotify.yaml",      interval: DAY },
+    tiktok:       { type: "http", behavior: "classical", format: "yaml", url: `${BM}/TikTok/TikTok.yaml`,             path: "./ruleset/bm/tiktok.yaml",       interval: DAY },
+    twitter:      { type: "http", behavior: "classical", format: "yaml", url: `${BM}/Twitter/Twitter.yaml`,           path: "./ruleset/bm/twitter.yaml",      interval: DAY },
+    pixiv:        { type: "http", behavior: "classical", format: "yaml", url: `${BM}/Pixiv/Pixiv.yaml`,               path: "./ruleset/bm/pixiv.yaml",        interval: DAY },
+    discord:      { type: "http", behavior: "classical", format: "yaml", url: `${BM}/Discord/Discord.yaml`,           path: "./ruleset/bm/discord.yaml",      interval: DAY },
+    wikipedia:    { type: "http", behavior: "classical", format: "yaml", url: `${BM}/Wikipedia/Wikipedia.yaml`,       path: "./ruleset/bm/wikipedia.yaml",    interval: DAY },
+    openai:       { type: "http", behavior: "classical", format: "yaml", url: `${BM}/OpenAI/OpenAI.yaml`,             path: "./ruleset/bm/openai.yaml",       interval: DAY },
+    claude:       { type: "http", behavior: "classical", format: "yaml", url: `${BM}/Claude/Claude.yaml`,             path: "./ruleset/bm/claude.yaml",       interval: DAY },
+    gemini:       { type: "http", behavior: "classical", format: "yaml", url: `${BM}/Gemini/Gemini.yaml`,             path: "./ruleset/bm/gemini.yaml",       interval: DAY },
+    telegram:     { type: "http", behavior: "classical", format: "yaml", url: `${BM}/Telegram/Telegram.yaml`,         path: "./ruleset/bm/telegram.yaml",     interval: DAY },
+    bilibili:     { type: "http", behavior: "classical", format: "yaml", url: `${BM}/BiliBili/BiliBili.yaml`,         path: "./ruleset/bm/bilibili.yaml",     interval: DAY },
+    biliintl:     { type: "http", behavior: "classical", format: "yaml", url: `${BM}/BiliBiliIntl/BiliBiliIntl.yaml`, path: "./ruleset/bm/biliintl.yaml",     interval: DAY },
+    globalmedia:  { type: "http", behavior: "classical", format: "yaml", url: `${BM}/GlobalMedia/GlobalMedia.yaml`,   path: "./ruleset/bm/globalmedia.yaml",  interval: DAY }
+  };
+
+  // ============================================================
+  // 2. proxy-groups 策略组
+  // ============================================================
+  config["proxy-groups"] = [
+    {
+      name: "🚀 节点选择",
+      type: "select",
+      "include-all": true,
+      proxies: ["♻️ 自动选择", "🔮 故障转移", "DIRECT"]
+    },
+    {
+      name: "♻️ 自动选择",
+      type: "url-test",
+      url: "https://www.gstatic.com/generate_204",
+      interval: 300,
+      tolerance: 50,
+      timeout: 5000,
+      "max-failed-times": 3,
+      lazy: true,
+      "include-all": true
+    },
+    {
+      name: "🔮 故障转移",
+      type: "fallback",
+      url: "https://www.gstatic.com/generate_204",
+      interval: 300,
+      timeout: 5000,
+      "max-failed-times": 3,
+      lazy: true,
+      "include-all": true
+    },
+
+    // —— 流媒体地区感知子组 ——
+    { name: "🇺🇸 美国节点", type: "url-test", url: "https://www.gstatic.com/generate_204", interval: 300, tolerance: 50, lazy: true, "include-all": true, filter: "(?i)(美|US|United States|洛杉矶|圣何塞|西雅图)" },
+    { name: "🇯🇵 日本节点", type: "url-test", url: "https://www.gstatic.com/generate_204", interval: 300, tolerance: 50, lazy: true, "include-all": true, filter: "(?i)(日|JP|Japan|东京|大阪)" },
+    { name: "🇭🇰 香港节点", type: "url-test", url: "https://www.gstatic.com/generate_204", interval: 300, tolerance: 50, lazy: true, "include-all": true, filter: "(?i)(港|HK|Hong Kong|香港)" },
+
+    // —— 细分服务组 ——
+    { name: "🎮 Steam",         type: "select", proxies: ["🚀 节点选择", "♻️ 自动选择", "🇭🇰 香港节点", "DIRECT"] },
+    { name: "🤖 AI 服务",        type: "select", proxies: ["🇺🇸 美国节点", "🚀 节点选择", "♻️ 自动选择", "🔮 故障转移"] },
+    { name: "Ⓜ️ Microsoft",    type: "select", proxies: ["DIRECT", "🚀 节点选择", "♻️ 自动选择"] },
+    { name: "🐙 GitHub",        type: "select", proxies: ["🚀 节点选择", "♻️ 自动选择", "DIRECT"] },
+    { name: "🎬 国外媒体",       type: "select", proxies: ["🇺🇸 美国节点", "🇯🇵 日本节点", "🚀 节点选择", "♻️ 自动选择"] },
+    { name: "🏰 Disney+",       type: "select", proxies: ["🇺🇸 美国节点", "🇯🇵 日本节点", "🎬 国外媒体", "🚀 节点选择"] },
+    { name: "📺 YouTube",       type: "select", proxies: ["🚀 节点选择", "♻️ 自动选择", "🇺🇸 美国节点"] },
+    { name: "🎵 TikTok",        type: "select", proxies: ["🚀 节点选择", "🇺🇸 美国节点", "🇯🇵 日本节点", "🎬 国外媒体"] },
+    { name: "🐦 Twitter",       type: "select", proxies: ["🚀 节点选择", "♻️ 自动选择", "🇺🇸 美国节点"] },
+    { name: "🎨 Pixiv",         type: "select", proxies: ["🚀 节点选择", "🇯🇵 日本节点", "♻️ 自动选择"] },
+    { name: "📺 BiliBili Intl", type: "select", proxies: ["🚀 节点选择", "🇭🇰 香港节点", "🇯🇵 日本节点", "♻️ 自动选择"] },
+    { name: "🎵 Spotify",       type: "select", proxies: ["🚀 节点选择", "🇺🇸 美国节点", "♻️ 自动选择"] },
+    { name: "📲 Telegram",     type: "select", proxies: ["🚀 节点选择", "♻️ 自动选择", "🇭🇰 香港节点"] },
+    { name: "📚 Wikipedia",     type: "select", proxies: ["🚀 节点选择", "♻️ 自动选择", "DIRECT"] },
+    { name: "💬 Discord",       type: "select", proxies: ["🚀 节点选择", "♻️ 自动选择", "🇺🇸 美国节点"] },
+    { name: "⛔ 广告拦截",       type: "select", proxies: ["REJECT", "DIRECT"] },
+    { name: "🐟 漏网之鱼",       type: "select", proxies: ["🚀 节点选择", "♻️ 自动选择", "DIRECT"] }
+  ];
+
+  // ============================================================
+  // 3. rules 规则
+  // ============================================================
+  config["rules"] = [
+    // —— 第 1 层：进程/应用 ——
+    "RULE-SET,applications,🚀 节点选择",
+
+    // —— 第 2 层：广告拦截（双库双保险）——
+    "RULE-SET,antiad,⛔ 广告拦截",
+    "RULE-SET,reject,⛔ 广告拦截",
+
+    // —— 第 3 层：局域网 / 私有 IP ——
+    "RULE-SET,private,DIRECT",
+    "RULE-SET,lancidr,DIRECT,no-resolve",
+    "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
+    "IP-CIDR,172.16.0.0/12,DIRECT,no-resolve",
+    "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
+    "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve",
+    "IP-CIDR6,fe80::/10,DIRECT,no-resolve",
+    "IP-CIDR6,fc00::/7,DIRECT,no-resolve",
+    "GEOIP,LAN,DIRECT,no-resolve",
+
+    // —— 第 4 层：国内直连域名 ——
+    "RULE-SET,direct,DIRECT",
+    "RULE-SET,icloud,DIRECT",
+    "RULE-SET,apple,DIRECT",
+    "RULE-SET,google,DIRECT",
+    "RULE-SET,bilibili,DIRECT",
+
+    // —— 第 5 层：国内 IP 段直连 ——
+    "RULE-SET,cncidr,DIRECT,no-resolve",
+    "GEOIP,CN,DIRECT,no-resolve",
+
+    // —— 第 6 层：海外细分服务 ——
+    "RULE-SET,steamcn,🎮 Steam",
+    "RULE-SET,steam,🎮 Steam",
+    "RULE-SET,github,🐙 GitHub",
+    "RULE-SET,openai,🤖 AI 服务",
+    "RULE-SET,claude,🤖 AI 服务",
+    "RULE-SET,gemini,🤖 AI 服务",
+    "RULE-SET,onedrive,Ⓜ️ Microsoft",
+    "RULE-SET,microsoft,Ⓜ️ Microsoft",
+    "RULE-SET,youtube,📺 YouTube",
+    "RULE-SET,netflix,🎬 国外媒体",
+    "RULE-SET,disney,🏰 Disney+",
+    "RULE-SET,tiktok,🎵 TikTok",
+    "RULE-SET,twitter,🐦 Twitter",
+    "RULE-SET,pixiv,🎨 Pixiv",
+    "RULE-SET,biliintl,📺 BiliBili Intl",
+    "RULE-SET,spotify,🎵 Spotify",
+    "RULE-SET,wikipedia,📚 Wikipedia",
+    "RULE-SET,discord,💬 Discord",
+    "RULE-SET,telegram,📲 Telegram",
+    "RULE-SET,telegramcidr,📲 Telegram,no-resolve",
+
+    // —— 第 7 层：媒体大分类兜底 ——
+    "RULE-SET,globalmedia,🎬 国外媒体",
+
+    // —— 第 8 层：通用代理域名 ——
+    "RULE-SET,proxy,🚀 节点选择",
+    "RULE-SET,gfw,🚀 节点选择",
+
+    // —— 第 9 层：兜底 ——
+    "MATCH,🐟 漏网之鱼"
+  ];
+
+  return config;
+}
